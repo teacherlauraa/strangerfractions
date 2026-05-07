@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; overflow: hidden; }
+        
+        body { 
+            background-color: #000; 
+            height: 100vh; 
+            width: 100vw;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-family: 'Verdana', Geneva, sans-serif;
+        }
+
+        /* --- SCHERMATA INIZIALE --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #050505;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh;
+        }
+
+        #dustin-img-container {
+            flex: 0 0 35%;
+            height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #dustin-img-container img {
+            max-height: 100%;
+            max-width: 100%;
+            border-radius: 15px;
+            border: 4px solid #e11a22;
+        }
+
+        #speech-wrapper {
+            flex: 0 0 60%;
+            height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .dots-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-right: 15px;
+        }
+
+        .dot { background: #fff; border: 2px solid #e11a22; border-radius: 50%; margin-bottom: 1vh; }
+        .dot-small { width: 12px; height: 12px; margin-right: 40px; }
+        .dot-medium { width: 22px; height: 22px; margin-right: 20px; }
+        .dot-large { width: 35px; height: 35px; }
+
+        #content-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .bubble {
+            background: #ffffff;
+            border: 6px solid #e11a22;
+            border-radius: 30px;
+            padding: 3vh;
+            color: #000;
+            font-size: clamp(14px, 1.7vh, 20px); 
+            line-height: 1.8; 
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 12px 12px 0px rgba(225, 26, 34, 0.3);
+            text-align: center;
+            width: 100%;
+        }
+
+        .highlight-red { color: #e11a22; font-weight: 900; }
+
+        #start-btn { 
+            margin-top: 3vh;
+            background: #e11a22; 
+            color: #fff; 
+            border: none; 
+            padding: 2vh 4vh; 
+            font-size: clamp(16px, 2.2vh, 24px); 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            border-radius: 12px;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+        #start-btn:hover { background: #fff; color: #e11a22; transform: scale(1.05); }
+
+        /* --- AREA GIOCO --- */
+        #game-ui { 
+            position: relative; 
+            height: 100vh; 
+            width: 100vw;
+            display: none; 
+            background: #000;
+        }
+        
+        #game-ui img { 
+            height: 100%; 
+            width: auto; 
+            display: block; 
+            margin: 0 auto; 
+        }
+
+        .hotspot {
+            position: absolute;
+            background: rgba(57, 255, 20, 0);
+            cursor: default;
+            opacity: 0;
+            transition: opacity 0.3s ease, background 0.3s ease;
+            filter: drop-shadow(0 0 10px #39ff14);
+            border: 3px solid #39ff14;
+            pointer-events: none;
+        }
+        
+        .hotspot.active { 
+            cursor: pointer; 
+            pointer-events: auto;
+        }
+
+        .hotspot.active:hover { 
+            opacity: 1; 
+            background: rgba(57, 255, 20, 0.15); 
+        }
+
+        /* --- COORDINATE --- */
+        .square-hotspot { width: 6vw; height: 6vw; }
+        .rect-hotspot { width: 10vw; height: 2vw; }
+
+        #spot-propria { top: 4%; left: 24.5%; } 
+        #spot-impropria { top: 24%; left: 24.8%; }
+        #spot-comp { top: 46%; left: 26%; }
+        #spot-unita { top: 7%; left: 38%; } 
+        #spot-equivalente { top: 24.5%; left: 36.5%; }
+        #spot-apparenti { top: 37%; left: 35%; width: 10vw; height: 6vw; }
+
+        #spot-pc { 
+            top: 15%; left: 50.5%; width: 21%; height: 32%; 
+            clip-path: polygon(5% 0%, 95% 0%, 100% 85%, 90% 100%, 10% 100%, 0% 85%); 
+        }
+
+        #spot-mappa {
+            bottom: 6%; 
+            left: 29%; 
+            width: 29vw; 
+            height: 15vh;
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div id="dustin-img-container">
+            <img src="dustindice.png" alt="Dustin">
+        </div>
+        <div id="speech-wrapper">
+            <div class="dots-container">
+                <div class="dot dot-small"></div>
+                <div class="dot dot-medium"></div>
+                <div class="dot dot-large"></div>
+            </div>
+            <div id="content-box">
+                <div class="bubble">
+                    PASSO! MI RICEVI? SONO DUSTIN! IL PORTALE PER IL SOTTOSOPRA È APERTO E IL <b>DEMOGORGONE</b> È GIÀ SULLE NOSTRE TRACCE! ABBIAMO BISOGNO DI UN ESPERTO DI <span class="highlight-red">FRAZIONI</span> PER CHIUDERE IL VARCO. ANALIZZA GLI APPUNTI NELL'ORDINE GIUSTO E SBLOCCA LA <b>MAPPA STRATEGICA</b> SUL MIO QUADERNO! PASSO E CHIUDO!
+                </div>
+                <button id="start-btn" onclick="startGame()">ENTRA NELLA MIA STANZA</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-wrapper" id="game-ui">
+        <img src="dustin.png" alt="Stanza">
+        <div class="hotspot square-hotspot step active" id="spot-unita" onclick="handleStep('unita')"></div>
+        <div class="hotspot square-hotspot step" id="spot-propria" onclick="handleStep('propria')"></div>
+        <div class="hotspot square-hotspot step" id="spot-impropria" onclick="handleStep('impropria')"></div>
+        <div class="hotspot step" id="spot-apparenti" onclick="handleStep('apparenti')"></div>
+        <div class="hotspot rect-hotspot step" id="spot-equivalente" onclick="handleStep('equivalente')"></div>
+        <div class="hotspot square-hotspot step" id="spot-comp" onclick="handleStep('comp')"></div>
+        
+        <div class="hotspot" id="spot-pc" onclick="openPc()"></div>
+        <div class="hotspot" id="spot-mappa" onclick="openMappa()"></div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const stepsOrder = ['unita', 'propria', 'impropria', 'apparenti', 'equivalente', 'comp'];
+
+        function startGame() {
+            document.getElementById('intro-overlay').style.display = 'none';
+            document.getElementById('game-ui').style.display = 'block';
+            alert("DUSTIN: 'Segui l'ordine della bacheca. Solo dopo aver studiato tutto potrai consultare la Mappa Strategica e il PC!'");
+        }
+
+        function handleStep(id) {
+            if (id === stepsOrder[currentStep]) {
+                openContent(id);
+                currentStep++;
+                
+                if (currentStep < stepsOrder.length) {
+                    const nextId = stepsOrder[currentStep];
+                    document.getElementById('spot-' + nextId).classList.add('active');
+                } else {
+                    unlockEverything();
+                }
+            } 
+            else if (currentStep >= stepsOrder.length) {
+                openContent(id);
+            }
+        }
+
+        function openContent(id) {
+            if(id === 'unita') window.open("https://teacherlauraa.github.io/unita/", "_blank");
+            if(id === 'propria') window.open("https://teacherlauraa.github.io/proprie/", "_blank");
+            if(id === 'impropria') window.open("https://teacherlauraa.github.io/improprie/", "_blank");
+            if(id === 'apparenti') window.open("https://teacherlauraa.github.io/apparenti/", "_blank");
+            if(id === 'equivalente') window.open("https://teacherlauraa.github.io/equivalenti/", "_blank");
+            if(id === 'comp') window.open("https://teacherlauraa.github.io/complementari/", "_blank");
+        }
+
+        function openMappa() {
+            window.open("https://teacherlauraa.github.io/mappast/", "_blank");
+        }
+
+        function openPc() {
+            window.open("https://teacherlauraa.github.io/pc/", "_blank");
+        }
+
+        function unlockEverything() {
+            const allHotspots = document.querySelectorAll('.hotspot');
+            allHotspots.forEach(el => el.classList.add('active'));
+            alert("DUSTIN: 'ECCELLENTE! La bacheca è completa. Ora il PC e la Mappa sul quaderno sono attivi!'");
+        }
+    </script>
+</body>
+</html>
